@@ -22,6 +22,8 @@
 | `kitchen_bazis.js` | Скрипт для Базис-Мебельщика: Сервис → Скрипты → Выполнить. |
 | `kitchen_pro100.csv` | Детали с размерами и координатами для построения в PRO100. |
 | `raskroy_pila.csv` | Заявка в распил ЛДСП и ХДФ с кромкой. |
+| `kitchen_raskroy.xlsx` | Раскрой в Excel: детали по материалам, фасады МДФ, фурнитура, карты листов. |
+| `gen_excel.py` | Собирает `kitchen_raskroy.xlsx`. |
 | `kitchen.obj`, `kitchen.mtl` | 3D-модель для импорта (PRO100 и другие программы). |
 | `parts.json` | Все детали с габаритами, общий источник для остальных файлов. |
 
@@ -30,6 +32,7 @@
 ```
 python gen_kitchen.py
 python gen_raskroy.py
+python gen_excel.py
 ```
 
 `gen_kitchen.py` пересобирает модель, скрипт Базиса, OBJ и таблицу PRO100. `gen_raskroy.py` пересобирает раскрой и заявку в распил. Файл `kitchen-3d.html` собирается подстановкой `parts.json` в `viewer_template.html`.
