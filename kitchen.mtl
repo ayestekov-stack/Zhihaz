@@ -1,0 +1,18 @@
+newmtl ldsp
+Kd 0.66 0.47 0.3
+
+newmtl ldsp_w
+Kd 0.93 0.92 0.9
+
+newmtl mdf
+Kd 0.55 0.62 0.58
+
+newmtl hdf
+Kd 0.72 0.58 0.42
+
+newmtl top
+Kd 0.45 0.33 0.22
+
+newmtl appl
+Kd 0.12 0.12 0.12
+
