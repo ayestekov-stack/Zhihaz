@@ -36,7 +36,7 @@ def table_sheet(title, mats, heading, note, edge=True):
     ws["A2"] = note; ws["A2"].font = f_note
     heads = ["№", "Модуль", "Деталь", "Материал", "Длина в распил, мм", "Ширина в распил, мм", "Кол-во", "Площадь, м²"]
     if edge:
-        heads += ["Кромка 2 мм", "Кромка на 1 дет., мм", "Кромка всего, м", "Чистовой размер (с кромкой)"]
+        heads += ["Кромка 1 мм", "Кромка на 1 дет., мм", "Кромка всего, м", "Чистовой размер (с кромкой)"]
     for c, h in enumerate(heads, 1):
         cell = ws.cell(row=4, column=c, value=h)
         cell.font = f_head; cell.fill = fill_head; cell.alignment = center; cell.border = box
@@ -80,7 +80,7 @@ def table_sheet(title, mats, heading, note, edge=True):
     ws.freeze_panes = "A5"
     return ws, rr
 
-note_size = ("Размеры в распил, в мм, без кромки: кромка 2 мм уже вычтена (Д1 — минус 2 из ширины, Ш1 — минус 2 из длины). "
+note_size = ("Размеры в распил, в мм, без кромки: кромка 1 мм уже вычтена (Д1 — минус 1 из ширины, Ш1 — минус 1 из длины). "
              "Последний столбец — чистовой размер с кромкой, для проверки. Синим — размеры из модели; площадь и итоги считаются формулами.")
 ws_w, tw = table_sheet("ЛДСП белая", ("ldsp_w",), "ЛДСП 16 белая — навесные шкафы", note_size)
 ws_d, td = table_sheet("ЛДСП дерево", ("ldsp",), "ЛДСП 16 под дерево — нижние, пеналы, антресоли, ящики",
@@ -165,7 +165,7 @@ map_sheet("Карта ХДФ", R.nest_hdf, "hdf", "ХДФ 4 мм")
 ws0["A1"] = "Кухня 4120 — раскрой"; ws0["A1"].font = f_title
 ws0["A2"] = "Итоги считаются формулами из листов. Число листов — по картам раскроя (ориентир, точную карту сделает цех)."
 ws0["A2"].font = f_note
-for c, h in enumerate(["Материал", "Деталей, шт.", "Площадь, м²", "Листов", "Кромка 2 мм с запасом 10%, м"], 1):
+for c, h in enumerate(["Материал", "Деталей, шт.", "Площадь, м²", "Листов", "Кромка 1 мм с запасом 10%, м"], 1):
     cell = ws0.cell(row=4, column=c, value=h); cell.font = f_head; cell.fill = fill_head; cell.alignment = center; cell.border = box
 summary = [
     ("ЛДСП 16 белая", "'ЛДСП белая'", tw, len(R.nest_white), True),
