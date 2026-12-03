@@ -56,6 +56,16 @@ def edge_code(p, L, W):
         return " ".join(f"{s}{c}" for s, c in o.items() if c)
     return fmt("2"), fmt("0,4")
 
+EDGE_T = 2          # толщина кромки, мм: вычитается из чистового размера, получается размер в распил
+
+def saw_size(p, L, W):
+    """Размер в распил: кромка на длинной стороне (Д) уменьшает ширину, на короткой (Ш) — длину."""
+    nd = ns = 0
+    for ln, _ in edges(p):
+        if abs(ln - L) < 0.6: nd += 1
+        else: ns += 1
+    return round(L - EDGE_T * ns, 1), round(W - EDGE_T * nd, 1)
+
 # ---------- строки раскроя: по модулям, одинаковые детали складываются
 rows = []
 idx = {}
@@ -67,7 +77,9 @@ for i, p in enumerate(P):
     if key not in idx:
         e2, e04 = edge_code(p, L, W)
         idx[key] = len(rows)
-        rows.append(dict(module=p["module"], name=p["name"], mat=p["mat"], L=L, W=W, qty=0,
+        Ls, Ws = saw_size(p, L, W)
+        # L, W — размеры в распил (по ним раскрой и карты), L0, W0 — чистовые, с кромкой
+        rows.append(dict(module=p["module"], name=p["name"], mat=p["mat"], L=Ls, W=Ws, L0=L, W0=W, qty=0,
                          e2=e2, e04=e04, parts=[]))
     r = rows[idx[key]]
     r["qty"] += 1
@@ -384,18 +396,18 @@ HW = [
 # ---------- CSV в распил
 with open("raskroy_pila.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, delimiter=";")
-    w.writerow(["№", "Материал", "Длина", "Ширина", "Кол-во", "Кромка 2 мм", "Модуль", "Деталь"])
+    w.writerow(["№", "Материал", "Длина в распил", "Ширина в распил", "Кол-во", "Кромка 2 мм", "Чистовой размер (с кромкой)", "Модуль", "Деталь"])
     for r in rows:
         if r["mat"] in ("ldsp", "ldsp_w", "hdf"):
-            w.writerow([r["no"], MATN[r["mat"]], g(r["L"]), g(r["W"]), r["qty"], r["e2"], r["module"], r["name"]])
+            w.writerow([r["no"], MATN[r["mat"]], g(r["L"]), g(r["W"]), r["qty"], r["e2"], f'{g(r["L0"])}×{g(r["W0"])}', r["module"], r["name"]])
 
 # ---------- HTML
 E = html.escape
 def table(mat, edge=True):
     h = ['<div class="tw"><table><thead><tr><th>№</th><th>Модуль</th><th>Деталь</th>'
-         '<th class="n">Длина</th><th class="n">Ширина</th><th class="n">Шт.</th>']
+         '<th class="n">Длина в распил</th><th class="n">Ширина в распил</th><th class="n">Шт.</th>']
     if edge:
-        h.append('<th>Кромка 2 мм</th>')
+        h.append('<th>Кромка 2 мм</th><th class="n">Чистовой</th>')
     h.append('</tr></thead><tbody>')
     for r in rows:
         if r["mat"] != mat:
@@ -403,7 +415,7 @@ def table(mat, edge=True):
         h.append(f'<tr><td class="no">{r["no"]}</td><td>{E(r["module"])}</td><td>{E(r["name"])}</td>'
                  f'<td class="n">{g(r["L"])}</td><td class="n">{g(r["W"])}</td><td class="n">{r["qty"]}</td>')
         if edge:
-            h.append(f'<td class="e2">{r["e2"]}</td>')
+            h.append(f'<td class="e2">{r["e2"]}</td><td class="n">{g(r["L0"])}×{g(r["W0"])}</td>')
         h.append('</tr>')
     h.append('</tbody></table></div>')
     return "".join(h)
@@ -507,7 +519,7 @@ svg.iso {{ width:100%; height:auto; max-height:420px; display:block; }}
 </style>
 <div class="wrap">
 <h1>Раскрой и сборка кухни 4120</h1>
-<p class="lead">Все размеры в миллиметрах, чистовые, с учётом кромки. Номер детали один и тот же в таблице, на картах листов и на схемах сборки.</p>
+<p class="lead">Все размеры в миллиметрах. Детали ЛДСП даны <b>в распил</b>, то есть без кромки: кромка 2 мм вычтена (Д1 — минус 2 из ширины, Ш1 — минус 2 из длины). Рядом для проверки чистовой размер с кромкой. ХДФ, фасады и столешница без кромки, их размер распила равен готовому. Номер детали один и тот же в таблице, на картах листов и на схемах сборки.</p>
 <div class="sum">
  <div><b>{n_white}</b><span>листа ЛДСП 16 белой ({SHEET_L}×{SHEET_W}), навесные</span></div>
  <div><b>{n_wood}</b><span>листов ЛДСП 16 под дерево, остальные корпуса</span></div>

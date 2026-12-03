@@ -34,9 +34,9 @@ def table_sheet(title, mats, heading, note, edge=True):
     ws = wb.create_sheet(title)
     ws["A1"] = heading; ws["A1"].font = f_title
     ws["A2"] = note; ws["A2"].font = f_note
-    heads = ["№", "Модуль", "Деталь", "Материал", "Длина, мм", "Ширина, мм", "Кол-во", "Площадь, м²"]
+    heads = ["№", "Модуль", "Деталь", "Материал", "Длина в распил, мм", "Ширина в распил, мм", "Кол-во", "Площадь, м²"]
     if edge:
-        heads += ["Кромка 2 мм", "Кромка на 1 дет., мм", "Кромка всего, м"]
+        heads += ["Кромка 2 мм", "Кромка на 1 дет., мм", "Кромка всего, м", "Чистовой размер (с кромкой)"]
     for c, h in enumerate(heads, 1):
         cell = ws.cell(row=4, column=c, value=h)
         cell.font = f_head; cell.fill = fill_head; cell.alignment = center; cell.border = box
@@ -56,7 +56,8 @@ def table_sheet(title, mats, heading, note, edge=True):
             ws.cell(row=rr, column=9, value=r["e2"]).font = f_norm
             ws.cell(row=rr, column=10, value=edge_mm(r)).font = f_input
             ws.cell(row=rr, column=11, value=f"=G{rr}*J{rr}/1000").number_format = "0.00"
-            for c in (9, 10, 11):
+            ws.cell(row=rr, column=12, value=f'{R.g(r["L0"])}×{R.g(r["W0"])}').font = f_norm
+            for c in (9, 10, 11, 12):
                 ws.cell(row=rr, column=c).border = box
             ws.cell(row=rr, column=11).font = f_norm
         for c in (5, 6):
@@ -73,13 +74,14 @@ def table_sheet(title, mats, heading, note, edge=True):
         cell.fill = fill_total; cell.border = box
         if cell.font != f_bold:
             cell.font = f_bold
-    widths = [5, 24, 46, 20, 11, 11, 8, 12, 12, 13, 13]
+    widths = [5, 24, 46, 20, 12, 12, 8, 12, 12, 13, 13, 18]
     for i, w in enumerate(widths[:len(heads)], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "A5"
     return ws, rr
 
-note_size = "Размеры чистовые, в мм, с учётом кромки. Синим — размеры из модели; площадь и итоги считаются формулами."
+note_size = ("Размеры в распил, в мм, без кромки: кромка 2 мм уже вычтена (Д1 — минус 2 из ширины, Ш1 — минус 2 из длины). "
+             "Последний столбец — чистовой размер с кромкой, для проверки. Синим — размеры из модели; площадь и итоги считаются формулами.")
 ws_w, tw = table_sheet("ЛДСП белая", ("ldsp_w",), "ЛДСП 16 белая — навесные шкафы", note_size)
 ws_d, td = table_sheet("ЛДСП дерево", ("ldsp",), "ЛДСП 16 под дерево — нижние, пеналы, антресоли, ящики",
                        note_size + " Текстура вдоль длины детали: при раскрое не поворачивать.")
