@@ -571,3 +571,58 @@ open("raskroy.html", "w", encoding="utf-8").write(page)
 print("белая", n_white, [f"{e*100:.0f}%" for _, e in nest_white], "дерево", n_wood, [f"{e*100:.0f}%" for _, e in nest_wood], "ХДФ", n_hdf, [f"{e*100:.0f}%" for _, e in nest_hdf])
 print("кромка бел", round(edge_m['ldsp_w'], 1), "дер", round(edge_m['ldsp'], 1), "конф", conf, "петли", hinges, "полкодерж", shelf_pins, "ящики", len(drawers))
 print("строк", len(rows))
+
+# ---------- отдельная страница: только схема сборки
+import re
+STYLE = re.search(r"<style>.*?</style>", page, re.S).group(0)
+STYLE = STYLE.replace("</style>", """
+.mod .tw {{ margin-top:0; }}
+.mod table {{ font-size:13px; }}
+.mod th, .mod td {{ padding:4px 8px; }}
+.toc {{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:16px; font-size:14px; }}
+.toc a {{ color:var(--ink); }}
+.mod {{ scroll-margin-top:16px; }}
+@media print {{ .mod {{ break-inside:avoid; }} h2 {{ break-after:avoid; }} }}
+</style>""".replace("{{", "{").replace("}}", "}"))
+MATS = {"ldsp": "дерево", "ldsp_w": "белая", "hdf": "ХДФ", "mdf": "МДФ", "top": "столешн."}
+def mod_parts(ms):
+    rs = [r for r in rows if r["module"] in ms]
+    if not rs:
+        return ""
+    body = "".join(f'<tr><td class="no">{r["no"]}</td><td>{E(r["name"])}</td><td class="n">{g(r["L0"])}×{g(r["W0"])}</td>'
+                   f'<td class="n">{r["qty"]}</td><td>{MATS[r["mat"]]}</td></tr>' for r in rs)
+    return ('<div class="tw"><table><thead><tr><th>№</th><th>Деталь</th><th class="n">Размер</th><th class="n">Шт.</th>'
+            f'<th>Материал</th></tr></thead><tbody>{body}</tbody></table></div>')
+scards, toc = [], []
+for k, m in enumerate([m for m in mods if m != "Опоры доборов"], 1):
+    svg = module_svg(m) if m not in ("Доборы", "Цоколь", "Столешница") else ""
+    ms = (m, "Опоры доборов") if m == "Доборы" else (m,)
+    steps = "".join(f"<li>{E(s)}</li>" for s in STEPS.get(m, []) + (STEPS.get("Опоры доборов", []) if m == "Доборы" else []))
+    toc.append(f'<a href="#m{k}">{E(m)}</a>')
+    scards.append(f'<article class="mod" id="m{k}"><header><h3>{k}. {E(m)}</h3></header>'
+                  f'{f"<div class=fig>{svg}</div>" if svg else ""}<ol>{steps}</ol>{mod_parts(ms)}</article>')
+sb = f"""<title>Схема сборки кухни 4120</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+{STYLE}
+<div class="wrap">
+<h1>Схема сборки кухни 4120</h1>
+<p class="lead">Сначала каждый корпус собирают на полу по его карточке, потом ставят на место в порядке из раздела 3. На схемах фасады сняты, в кружках номера деталей. Номера те же, что в раскрое и на наклейках цеха. Размеры в таблицах чистовые, с кромкой.</p>
+<div class="legend"><span><i style="background:var(--ldsp)"></i>ЛДСП белая</span><span><i style="background:var(--wood)"></i>ЛДСП под дерево</span><span><i style="background:var(--hdf)"></i>ХДФ</span><span><i style="background:var(--mute)"></i>техника</span><span>пунктир — ящики</span></div>
+<nav class="toc">{''.join(toc)}</nav>
+
+<h2>1. Фурнитура и крепёж</h2>
+<div class="tw"><table><thead><tr><th>Что</th><th class="n">Кол-во</th><th>Куда</th></tr></thead><tbody>
+{''.join(f'<tr><td>{E(a)}</td><td class="n">{E(b)}</td><td>{E(c)}</td></tr>' for a, b, c in HW)}
+</tbody></table></div>
+
+<h2>2. Сборка корпусов</h2>
+<div class="mods">{''.join(scards)}</div>
+
+<h2>3. Установка на месте</h2>
+<ol class="install">{''.join(f'<li>{E(s)}</li>' for s in INSTALL)}</ol>
+</div>
+"""
+open("sborka.html", "w", encoding="utf-8").write(sb)
+print("сборка: модулей", len(scards))
